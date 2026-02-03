@@ -2,61 +2,146 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>SPS - Smart Process Scheduling</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Process Scheduling System</title>
   <style>
-    :root{ --accent:#2563eb; --muted:#6b7280 }
-    body{ font-family: Inter, Segoe UI, Arial, sans-serif; margin: 18px; background:#f7fafc; color:#0f172a }
-    .wrap{ max-width:1000px; margin:0 auto }
-    h2{ color:var(--accent); margin-bottom:6px }
-    .controls{ display:flex; gap:12px; flex-wrap:wrap; align-items:center }
-    input, select, button{ padding:8px 10px; border-radius:6px; border:1px solid #e6eef8 }
-    button{ background:var(--accent); color:white; border:none; cursor:pointer }
-    button.secondary{ background:#ef4444 }
-    #plist{ margin-top:8px; padding-left:18px }
-    #plist li{ margin:6px 0 }
-
-    /* Gantt container */
-    #gantt-wrap{ margin-top:14px; background:white; border:1px solid #e6eef8; border-radius:8px; padding:12px }
-    #timeline{ position:relative; height:160px; width:100%; overflow:auto; background:linear-gradient(180deg, #fff, #f8fafc) }
-    .slice{ position:absolute; height:28px; border-radius:4px; color:#fff; display:flex; align-items:center; padding:4px 8px; font-size:12px; box-shadow:0 1px 0 rgba(0,0,0,0.06) }
-    .slice .label{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-    .scale{ display:flex; gap:4px; margin-top:8px; font-size:12px; color:var(--muted) }
-    .legend{ margin-top:8px; font-size:12px; color:var(--muted) }
-    .legend .item{ display:inline-flex; align-items:center; gap:6px; margin-right:12px }
-    .legend .swatch{ width:12px; height:12px; border-radius:2px }
+    * { margin:0; padding:0; box-sizing:border-box }
+    :root{ --accent:#3b82f6; --accent-dark:#1e40af; --success:#10b981; --danger:#ef4444; --muted:#6b7280; --light:#f3f4f6; --border:#e5e7eb }
+    html, body { height:100%; overflow-x:hidden }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height:100vh;
+      padding: 20px;
+      color:#1f2937
+    }
+    .container { max-width:1200px; margin:0 auto }
+    .header {
+      text-align:center;
+      color:white;
+      margin-bottom:30px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1)
+    }
+    .header h1 { font-size:2.5em; font-weight:700; margin-bottom:8px }
+    .header p { font-size:1.1em; opacity:0.95 }
+    .card { background:white; border-radius:12px; padding:24px; box-shadow:0 10px 30px rgba(0,0,0,0.15); margin-bottom:20px }
+    .card h3 { color:var(--accent); margin-bottom:16px; font-size:1.3em }
+    .input-group { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:12px }
+    label { display:flex; align-items:center; gap:6px; font-weight:500 }
+    input, select { 
+      padding:10px 12px; 
+      border:2px solid var(--border);
+      border-radius:8px;
+      font-size:1em;
+      transition:all 0.2s
+    }
+    input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,0.1) }
+    button { 
+      padding:10px 20px;
+      border:none;
+      border-radius:8px;
+      font-weight:600;
+      cursor:pointer;
+      transition:all 0.2s;
+      font-size:1em
+    }
+    button.primary { background:var(--accent); color:white }
+    button.primary:hover { background:var(--accent-dark); transform:translateY(-2px); box-shadow:0 4px 12px rgba(59,130,246,0.3) }
+    button.secondary { background:var(--light); color:var(--muted) }
+    button.secondary:hover { background:var(--danger); color:white }
+    button.success { background:var(--success); color:white }
+    button.success:hover { background:#059669; transform:translateY(-2px) }
+    #plist { list-style:none; margin-top:12px }
+    #plist li { 
+      background:var(--light);
+      padding:12px;
+      border-radius:8px;
+      margin-bottom:8px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      border-left:4px solid var(--accent)
+    }
+    #plist button { padding:6px 12px; font-size:0.9em }
+    #gantt-wrap { background:white; border-radius:8px; padding:12px }
+    #timeline { 
+      position:relative;
+      height:180px;
+      width:100%;
+      overflow:auto;
+      background:linear-gradient(180deg, #fafafa 0%, #f3f4f6 100%);
+      border-radius:8px;
+      border:1px solid var(--border);
+      margin-bottom:12px
+    }
+    .slice { 
+      position:absolute;
+      height:32px;
+      border-radius:6px;
+      color:white;
+      display:flex;
+      align-items:center;
+      padding:6px 10px;
+      font-size:12px;
+      font-weight:600;
+      box-shadow:0 2px 8px rgba(0,0,0,0.15);
+      transition:all 0.2s;
+      cursor:pointer
+    }
+    .slice:hover { transform:scale(1.05); box-shadow:0 4px 12px rgba(0,0,0,0.25) }
+    .slice .label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .scale { display:flex; gap:4px; margin-top:12px; font-size:11px; color:var(--muted); font-weight:500 }
+    .legend { margin-top:12px; font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:16px }
+    .legend .item { display:flex; align-items:center; gap:8px }
+    .legend .swatch { width:16px; height:16px; border-radius:4px; border:1px solid var(--border) }
   </style>
 </head>
 <body>
-  <h2>Smart Process Scheduling System</h2>
-  <div>
-    <label>Name <input id="pname" /></label>
-    <label>Arrival <input id="parr" type="number" step="0.1" value="0"/></label>
-    <label>Burst <input id="pburst" type="number" step="0.1" value="1"/></label>
-    <button id="add">Add Process</button>
-    <button id="clear">Clear All</button>
-  </div>
+  <div class="container">
+    <div class="header">
+      <h1>📊 Smart Process Scheduling</h1>
+      <p>Database Management • OS Algorithms • Machine Learning</p>
+    </div>
+    <div class="card">
+      <h3>➕ Add Process</h3>
+      <div class="input-group">
+        <label>Name <input id="pname" placeholder="P1" style="width:100px"/></label>
+        <label>Arrival <input id="parr" type="number" step="0.1" value="0" style="width:100px"/></label>
+        <label>Burst <input id="pburst" type="number" step="0.1" value="1" style="width:100px"/></label>
+        <button id="add" class="primary">Add</button>
+        <button id="clear" class="secondary">Clear All</button>
+      </div>
+    </div>
 
-  <div style="margin-top:10px">
-    <label>Algorithm
-      <select id="algo">
-        <option value="fcfs">FCFS</option>
-        <option value="sjf">SJF (non-preemptive)</option>
-        <option value="rr">Round Robin</option>
-      </select>
-    </label>
-    <label>Quantum <input id="quantum" type="number" step="0.1" value="2"/></label>
-    <button id="run">Run Scheduler</button>
-    <button id="export" style="margin-left:8px">Export CSV</button>
-  </div>
+    <div class="card">
+      <h3>⚙️ Scheduler Settings</h3>
+      <div class="input-group">
+        <label>Algorithm
+          <select id="algo" style="width:180px">
+            <option value="fcfs">FCFS (First Come First Serve)</option>
+            <option value="sjf">SJF (Shortest Job First)</option>
+            <option value="rr">Round Robin</option>
+          </select>
+        </label>
+        <label>Quantum <input id="quantum" type="number" step="0.1" value="2" style="width:100px"/></label>
+        <button id="run" class="primary">▶ Run Scheduler</button>
+        <button id="export" class="success">📥 Export CSV</button>
+      </div>
+    </div>
 
-  <h3>Processes</h3>
-  <ul id="plist"></ul>
+    <div class="card">
+      <h3>📋 Processes</h3>
+      <ul id="plist"></ul>
+    </div>
 
-  <h3>Schedule</h3>
-  <div id="gantt-wrap">
-    <div id="timeline"></div>
-    <div class="scale" id="scale"></div>
-    <div class="legend" id="legend"></div>
+    <div class="card">
+      <h3>📈 Gantt Timeline</h3>
+      <div id="gantt-wrap">
+        <div id="timeline"></div>
+        <div class="scale" id="scale"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>
