@@ -1,0 +1,7 @@
+arrival,burst,priority
+0,5,Low
+1,10,High
+2,3,Low
+3,7,Medium
+4,12,High
+5,1,Low
